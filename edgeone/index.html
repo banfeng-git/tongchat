@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>通聊 · 后台管理</title>
+<meta name="description" content="通聊即时通信后台：用户管理、服务清理。网页端仅提供后台管理，聊天请使用安卓 App。" />
+<link rel="icon" href="/favicon.svg" />
+<link rel="stylesheet" href="/assets/admin.css?v=20261127d" />
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- 登录 -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand"><span class="logo">通</span><div><h1>后台管理</h1><p>通聊 · Cloudflare Pages</p></div></div>
+      <label class="field"><span>管理员账号</span><input id="adminUser" autocomplete="username" /></label>
+      <label class="field"><span>密码</span><input id="adminPass" type="password" autocomplete="current-password" /></label>
+      <button id="loginBtn" class="primary wide">登录后台</button>
+      <p id="loginError" class="error"></p>
+      <p class="tip">仅限 role=admin 的账号；首个管理员由 Pages 环境变量 ADMIN_USERNAME / ADMIN_PASSWORD 自动创建。本页面只做后台管理，聊天请使用安卓 App。</p>
+    </div>
+  </section>
+
+  <!-- 控制台 -->
+  <section id="dashView" class="dash hidden">
+    <header class="topbar">
+      <div class="brand small"><span class="logo sm">通</span><strong>通聊后台</strong><span class="pill">用户数据在 D1 · 离线消息临时暂存</span></div>
+      <div class="right">
+        <span id="adminName" class="who"></span>
+        <button id="changePasswordBtn" class="ghost">改密码</button>
+        <button id="refreshBtn" class="ghost">刷新</button>
+        <button id="logoutBtn" class="ghost">退出</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="cards" id="statCards"></div>
+
+      <section class="panel">
+        <div class="panel-head row">
+          <div>
+            <h2>注册控制</h2>
+            <p>关闭后新用户无法注册，已注册用户登录和聊天不受影响。</p>
+          </div>
+          <label class="switch" title="允许新用户注册">
+            <input type="checkbox" id="allowRegister" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p id="registerState" class="purge-result">正在读取…</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>服务清理</h2>
+          <p>清理登录态、限流计数与中转服务内存（断开在线连接），不影响已存储的用户资料。</p>
+        </div>
+        <div class="purge-grid">
+          <button class="purge" data-target="sessions">
+            <b>清理登录会话</b>
+            <small>删除 KV 中的 sess:*，所有人需重新登录</small>
+          </button>
+          <button class="purge" data-target="ratelimit">
+            <b>清理限流计数</b>
+            <small>删除 KV 中的 rl:* 登录尝试记录</small>
+          </button>
+          <button class="purge" data-target="connections">
+            <b>释放中转内存</b>
+            <small>断开全部 WebSocket 连接，清空在线表</small>
+          </button>
+          <button class="purge danger" data-target="all">
+            <b>一键全量清理</b>
+            <small>以上三项同时执行</small>
+          </button>
+        </div>
+        <p id="purgeResult" class="purge-result"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head row">
+          <h2>用户管理</h2>
+          <div class="filters">
+            <input id="userQuery" placeholder="搜索账号 / 昵称 / ID" />
+            <select id="statusFilter">
+              <option value="">全部状态</option>
+              <option value="active">正常</option>
+              <option value="banned">已封禁</option>
+            </select>
+            <button id="searchBtn" class="primary">搜索</button>
+            <button id="addUserBtn" class="primary">新增用户</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>用户（账号 / ID）</th><th>角色</th><th>状态</th><th>好友</th><th>注册时间</th><th>最后登录</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="userRows"></tbody>
+          </table>
+          <p id="tableEmpty" class="table-empty hidden">没有匹配的用户</p>
+        </div>
+        <div class="pager">
+          <button id="prevPage" class="ghost">上一页</button>
+          <span id="pageInfo">第 1 页</span>
+          <button id="nextPage" class="ghost">下一页</button>
+        </div>
+      </section>
+
+      <p class="foot">聊天内容不写 D1 / KV：在线时只转发；对端离线时文本/小媒体临时写入 DO storage，上线补发后立即删除。此处清理只影响登录态与在线连接。安卓 App 下载与部署见 README。</p>
+    </main>
+  </section>
+</div>
+<div id="userModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>新增用户</h3>
+    <label class="field"><span>账号</span><input id="newUsername" maxlength="20" autocomplete="off" placeholder="3-20 位小写字母 / 数字 / 下划线" /></label>
+    <label class="field"><span>昵称</span><input id="newDisplayName" maxlength="16" autocomplete="off" placeholder="可留空，默认与账号相同" /></label>
+    <label class="field"><span>初始密码</span><input id="newPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="6-64 位" /></label>
+    <p id="userModalError" class="error"></p>
+    <div class="modal-actions">
+      <button id="cancelUserBtn" class="ghost">取消</button>
+      <button id="saveUserBtn" class="primary">创建</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="/assets/admin.js?v=20261128a"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# 依赖与构建产物
+node_modules/
+site/node_modules/
+relay-worker/node_modules/
+android/.gradle/
+android/.gradle-cache/
+android/build/
+android/app/build/
+android/local.properties
+.gradle/
+build/
+*.apk
+*.aab
+*.zip
+*.jks
+*.keystore
+
+# Cloudflare 本地状态
+.wrangler/
+site/.wrangler/
+relay-worker/.wrangler/
+.dev.vars
+.devstate/
+.env
+.env.*
+!.env.example
+
+# EdgeOne 本地关联（包含项目 ID，不提交）
+.edgeone/
+
+# 编辑器与系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

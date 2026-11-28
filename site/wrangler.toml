@@ -1,0 +1,35 @@
+name = "tongchat"
+compatibility_date = "2025-09-01"
+pages_build_output_dir = "public"
+
+# 登录态 / 限流计数（与 relay-worker 共用同一个 namespace）
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# 用户 / 好友 / 好友申请（聊天内容不入库）
+[[d1_databases]]
+binding = "DB"
+database_name = "tongchat-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# 转发用的 Durable Object 在独立 Worker 里，这里只绑 namespace
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayRoom"
+script_name = "tongchat-relay"
+
+# 后台清理时通过 service binding 调用中转服务
+[[services]]
+binding = "RELAY_SVC"
+service = "tongchat-relay"
+
+[vars]
+SITE_NAME = "通聊"
+# 留空则前端走同源 /api/ws 代理；填 wss://tongchat-relay.xxx.workers.dev 可直连
+RELAY_WS_URL = ""
+
+# 以下请用 secret 设置，不要写进仓库：
+#   npx wrangler pages secret put ADMIN_USERNAME --project-name tongchat
+#   npx wrangler pages secret put ADMIN_PASSWORD --project-name tongchat
+#   npx wrangler pages secret put RELAY_ADMIN_KEY --project-name tongchat

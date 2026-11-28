@@ -1,0 +1,27 @@
+name = "tongchat-relay"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# 与 Pages 项目共用的 KV（只用于校验登录态 token）
+[[kv_namespaces]]
+binding = "SESS_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# 与 Pages 项目共用的 D1（转发前校验双方是否为好友）
+[[d1_databases]]
+binding = "DB"
+database_name = "tongchat-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# 消息中转 Durable Object：只在内存里保存“谁在线”，不写入任何存储
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayRoom"]
+
+# 建议用 secret 设置：npx wrangler secret put ADMIN_KEY
+# [vars]
+# ADMIN_KEY = "change-me"
