@@ -196,8 +196,8 @@ npx wrangler pages dev public --port 8788 --persist-to ../.devstate
 ```
 
 - 后台：<http://localhost:8788>（root / root123456）
-- 模拟器：服务器地址填 `http://10.0.2.2:8788`
-- 真机：填电脑局域网 IP，手机和电脑同一网络
+- 模拟器：`./gradlew assembleDebug -PTONGCHAT_SERVERS="http://10.0.2.2:8788"`
+- 真机：候选地址改成电脑局域网 IP，手机和电脑同一网络
 
 WebSocket 协议见 **[docs/protocol.md](docs/protocol.md)**。
 

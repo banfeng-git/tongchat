@@ -5,8 +5,6 @@
     <string name="login">登录</string>
     <string name="register">注册</string>
     <string name="logout">退出登录</string>
-    <string name="server_label">服务器地址</string>
-    <string name="server_hint">https://tongchat.pages.dev</string>
     <string name="username_label">账号</string>
     <string name="username_hint">3-20 位字母、数字或下划线</string>
     <string name="nickname_label">昵称</string>
@@ -48,8 +46,6 @@
     <string name="recording">录音中，松开发送</string>
     <string name="too_short">录音太短了</string>
     <string name="mic_denied">需要麦克风权限才能发语音</string>
-    <string name="server_saved">服务器地址已保存</string>
-    <string name="settings">服务器设置</string>
     <string name="cancel">取消</string>
     <string name="save">保存</string>
     <string name="delete_friend">删除好友</string>
@@ -61,7 +57,6 @@
     <string name="tab_me">我的</string>
     <string name="empty_messages">还没有会话，去「联系人」找好友聊两句</string>
     <string name="friend_requests">好友申请</string>
-    <string name="server_setting">服务器设置</string>
     <string name="change_password">修改密码</string>
     <string name="me_note">聊天记录保存在本机文件，退出登录不会删除，重新登录自动读取；云端不保存聊天内容。</string>
     <string name="old_password">原密码</string>
