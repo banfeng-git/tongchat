@@ -10,12 +10,14 @@ android {
         applicationId "com.tongchat.app"
         minSdk 24
         targetSdk 34
-        versionCode 15
-        versionName "1.7.4"
-        // 默认服务器：./gradlew assembleDebug -PTONGCHAT_BASE_URL=https://你的域名
-        // App 登录页和「我的 → 服务器设置」也能改
+        versionCode 16
+        versionName "1.8.0"
+        // App 内置多个服务器地址，启动时自动测速选择；可用 Gradle 属性覆盖：
+        // ./gradlew assembleDebug -PTONGCHAT_SERVERS="https://a,https://b"
         def baseUrl = (project.findProperty("TONGCHAT_BASE_URL") ?: "https://tongchat.pages.dev").toString()
+        def serverList = (project.findProperty("TONGCHAT_SERVERS") ?: "https://tl.466949.xyz,https://tl.joernal.eu.org,https://tongchat.pages.dev,https://tongchat-edgeone.edgeone.dev").toString()
         buildConfigField "String", "DEFAULT_BASE_URL", "\"${baseUrl}\""
+        buildConfigField "String", "SERVER_URLS", "\"${serverList}\""
     }
 
     buildTypes {

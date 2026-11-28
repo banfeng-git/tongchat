@@ -24,6 +24,14 @@ public final class Prefs {
         sp(c).edit().putString(KEY_BASE, normalize(value)).apply();
     }
 
+    public static long serverCheckedAt(Context c) {
+        return sp(c).getLong("server_checked_at", 0);
+    }
+
+    public static void setServerCheckedAt(Context c, long value) {
+        sp(c).edit().putLong("server_checked_at", value).apply();
+    }
+
     public static String token(Context c) {
         return sp(c).getString(KEY_TOKEN, "");
     }

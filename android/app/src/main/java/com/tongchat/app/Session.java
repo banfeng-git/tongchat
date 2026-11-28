@@ -401,6 +401,29 @@ public class Session implements RelayClient.Listener {
         });
     }
 
+    /** 自动切换服务器后：重新取配置并用新地址重建连接。 */
+    public void onServerChanged() {
+        if (app == null || token.isEmpty()) return;
+        relayUrl = "";
+        disconnect();
+        Api.config(app, new Api.Cb() {
+            @Override
+            public void ok(JSONObject data) {
+                relayUrl = data.optString("relayUrl", "");
+                chunkBytes = Math.max(8192, data.optInt("chunkBytes", 32 * 1024));
+                maxFileBytes = Math.min(20L * 1024 * 1024, data.optLong("maxFileBytes", 20L * 1024 * 1024));
+                if (!token.isEmpty()) connect();
+            }
+
+            @Override
+            public void fail(String message, int status) {
+                if (!token.isEmpty()) connect();
+            }
+        });
+        loadFriends();
+        loadRequests();
+    }
+
     /* ------------------------------ 连接 ------------------------------ */
 
     public void connect() {

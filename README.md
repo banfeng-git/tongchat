@@ -129,7 +129,7 @@ bash scripts/deploy-cloudflare.sh
 
 - 后台：`https://<Pages 项目名>.pages.dev`
 - 首次用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 登录，系统自动创建管理员
-- App 登录页「服务器地址」填你的 Pages 域名
+- App 已内置多个服务器地址，启动时自动测速选择，无需手动填写
 
 手动部署、环境变量、常见问题见 `docs/deploy-cloudflare.md`。
 
@@ -161,13 +161,22 @@ echo "sdk.dir=/你的/Android/sdk" > local.properties
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-自定义默认服务器地址：
+App 默认内置以下候选地址，启动时并行请求 `/api/config`，选可用且最快的一个：
 
-```bash
-./gradlew assembleDebug -PTONGCHAT_BASE_URL=https://你的域名
+```text
+https://tl.466949.xyz
+https://tl.joernal.eu.org
+https://tongchat.pages.dev
+https://tongchat-edgeone.edgeone.dev
 ```
 
-（`android/app/build.gradle` 已读这个 Gradle 属性；不传则用仓库里的演示地址。）
+自建服务或本地调试时，用 `TONGCHAT_SERVERS` 覆盖候选列表（逗号分隔）：
+
+```bash
+./gradlew assembleDebug -PTONGCHAT_SERVERS="https://你的域名"
+```
+
+不传则用上面的内置列表。`TONGCHAT_BASE_URL` 只作为首次探测前的兜底地址。
 
 正式发布时在 `android/app/build.gradle` 配 `signingConfigs` 和 keystore，再执行 `./gradlew assembleRelease`。
 

@@ -86,7 +86,7 @@ npx wrangler pages deploy public --project-name tongchat --branch main
 
 ### 2.5 让 App 连上
 
-App 登录页的「服务器地址」填 Pages 域名，或在「我的 → 服务器设置」里修改。默认走同源 `/api/ws`，不需要额外配 relay 地址。
+App 已内置多个候选地址，启动时自动选可用且最快的；不需要在 App 里填服务器地址。自建服务时用 `-PTONGCHAT_SERVERS="https://你的域名"` 重新构建 APK。默认走同源 `/api/ws`，不需要额外配 relay 地址。
 
 如果想让 App 直连 relay，在 `site/wrangler.toml` 中设置：
 
@@ -113,8 +113,8 @@ npx wrangler pages dev public --port 8788 --persist-to ../.devstate
 ```
 
 - 后台：`http://localhost:8788`（root / root123456）
-- 模拟器 App：服务器地址填 `http://10.0.2.2:8788`
-- 真机：填电脑局域网 IP，且手机与电脑同一网络
+- 模拟器 App：用 `./gradlew assembleDebug -PTONGCHAT_SERVERS="http://10.0.2.2:8788"` 构建
+- 真机：候选地址改成电脑局域网 IP，且手机与电脑同一网络
 
 ## 4. 常见问题
 

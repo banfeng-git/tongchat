@@ -65,7 +65,10 @@ public final class Api {
         client().newCall(builder.build()).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                MAIN.post(() -> cb.fail(e.getMessage() == null ? "网络连接失败" : e.getMessage(), 0));
+                MAIN.post(() -> {
+                    ServerSelector.onNetworkFailure(c);
+                    cb.fail(e.getMessage() == null ? "网络连接失败" : e.getMessage(), 0);
+                });
             }
 
             @Override
@@ -90,6 +93,7 @@ public final class Api {
                     if (status >= 200 && status < 300) {
                         cb.ok(data);
                     } else {
+                        if (status >= 500) ServerSelector.onNetworkFailure(c);
                         String msg = data.optString("error", "");
                         if (msg.isEmpty()) msg = "请求失败（" + status + "）";
                         if (status == 401) msg = "登录已失效，请重新登录";

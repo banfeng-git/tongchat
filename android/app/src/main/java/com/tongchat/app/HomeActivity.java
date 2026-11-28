@@ -40,7 +40,7 @@ public class HomeActivity extends AppCompatActivity implements Session.Listener 
     private TextView topTitle, btnAdd, connText, emptyMessages, emptyFriends, requestsBoxHeader;
     private TextView navMessages, navContacts, navMe, navMessagesBadge, navContactsBadge;
     private TextView meAvatar, meName, meUsername, meRole;
-    private TextView rowAvatar, rowChangePassword, rowServer, rowLogout;
+    private TextView rowAvatar, rowChangePassword, rowLogout;
     private View connDot, messagesPane, contactsPane, mePane, requestsBox;
 
     private FriendAdapter friendAdapter;
@@ -102,7 +102,6 @@ public class HomeActivity extends AppCompatActivity implements Session.Listener 
         meRole = findViewById(R.id.meRole);
         rowAvatar = findViewById(R.id.rowAvatar);
         rowChangePassword = findViewById(R.id.rowChangePassword);
-        rowServer = findViewById(R.id.rowServer);
         rowLogout = findViewById(R.id.rowLogout);
     }
 
@@ -151,7 +150,6 @@ public class HomeActivity extends AppCompatActivity implements Session.Listener 
         btnAdd.setOnClickListener(v -> showAddFriend());
         rowChangePassword.setOnClickListener(v -> showPasswordDialog());
         rowAvatar.setOnClickListener(v -> showProfileAvatarPicker());
-        rowServer.setOnClickListener(v -> showServerDialog());
         rowLogout.setOnClickListener(v -> confirmLogout());
         meAvatar.setOnClickListener(v -> showProfileAvatarPicker());
         switchTab(TAB_MESSAGES);
@@ -345,7 +343,6 @@ public class HomeActivity extends AppCompatActivity implements Session.Listener 
         Ui.setAvatar(meAvatar, me.avatar);
         meUsername.setText("@" + me.username + " · ID " + (me.publicId == null || me.publicId.isEmpty() ? "-" : me.publicId));
         meRole.setText("admin".equals(me.role) ? "管理员" : "普通用户");
-        rowServer.setText("服务器设置\n" + Prefs.baseUrl(this));
     }
 
     /* ------------------------------ Session 回调 ------------------------------ */
@@ -446,34 +443,6 @@ public class HomeActivity extends AppCompatActivity implements Session.Listener 
         });
         cancel.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
-    }
-
-    private void showServerDialog() {
-        EditText input = new EditText(this);
-        input.setText(Prefs.baseUrl(this));
-        input.setSingleLine(true);
-        input.setTextSize(13);
-        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-        int pad = Ui.dp(this, 18);
-        box.setPadding(pad, Ui.dp(this, 6), pad, 0);
-        box.addView(input, new android.widget.FrameLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.server_label)
-                .setView(box)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save, (d, w) -> {
-                    Prefs.setBaseUrl(this, input.getText().toString());
-                    Session s = Session.get();
-                    s.relayUrl = "";
-                    s.loadConfig();
-                    s.reconnect();
-                    updateProfile();
-                    Ui.toast(this, getString(R.string.server_saved));
-                })
-                .show();
     }
 
     private void confirmLogout() {

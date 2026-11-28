@@ -15,7 +15,7 @@ import org.json.JSONObject;
 public class AuthActivity extends AppCompatActivity {
 
     private TextView tabLogin, tabRegister, submit, error;
-    private EditText username, nickname, password, serverUrl;
+    private EditText username, nickname, password;
     private LinearLayout nicknameBox;
     private TextView avatarPreview, btnPickAvatar;
     private String selectedAvatar = "preset:anime1";
@@ -37,7 +37,6 @@ public class AuthActivity extends AppCompatActivity {
         username = findViewById(R.id.username);
         nickname = findViewById(R.id.nickname);
         password = findViewById(R.id.password);
-        serverUrl = findViewById(R.id.serverUrl);
         nicknameBox = findViewById(R.id.nicknameBox);
         avatarPreview = findViewById(R.id.avatarPreview);
         btnPickAvatar = findViewById(R.id.btnPickAvatar);
@@ -47,8 +46,6 @@ public class AuthActivity extends AppCompatActivity {
             Ui.setAvatar(avatarPreview, value);
         }));
 
-        serverUrl.setText(Prefs.baseUrl(this));
-
         tabLogin.setOnClickListener(v -> setMode(false));
         tabRegister.setOnClickListener(v -> setMode(true));
         submit.setOnClickListener(v -> submit());
@@ -56,35 +53,53 @@ public class AuthActivity extends AppCompatActivity {
         if (getIntent().getBooleanExtra("registerDisabled", false)) {
             setRegisterEnabled(false);
         }
-        loadRegisterSwitch();
+        // 先让 App 自动测速选服务器，再读取注册开关/尝试自动登录
+        ServerSelector.select(this, false, base -> {
+            loadRegisterSwitch();
+            startAutoLogin();
+        });
+    }
 
+    private boolean autoStarted = false;
+    private boolean autoRetried = false;
+
+    private void startAutoLogin() {
         String saved = Prefs.token(this);
-        if (!TextUtils.isEmpty(saved)) {
-            Session.get().token = saved;
-            submit.setEnabled(false);
-            submit.setAlpha(0.6f);
-            Api.me(this, new Api.Cb() {
-                @Override
-                public void ok(JSONObject data) {
-                    JSONObject u = data.optJSONObject("user");
-                    if (u != null) {
-                        Session.get().signIn(saved, User.from(u), data.optJSONArray("friends"));
-                        goHome();
-                    } else {
-                        restore();
-                    }
-                }
-
-                @Override
-                public void fail(String message, int status) {
-                    if (status == 401) {
-                        Prefs.setToken(AuthActivity.this, "");
-                        Session.get().token = "";
-                    }
+        if (TextUtils.isEmpty(saved) || autoStarted) return;
+        autoStarted = true;
+        Session.get().token = saved;
+        submit.setEnabled(false);
+        submit.setAlpha(0.6f);
+        Api.me(this, new Api.Cb() {
+            @Override
+            public void ok(JSONObject data) {
+                JSONObject u = data.optJSONObject("user");
+                if (u != null) {
+                    Session.get().signIn(saved, User.from(u), data.optJSONArray("friends"));
+                    goHome();
+                } else {
                     restore();
                 }
-            });
-        }
+            }
+
+            @Override
+            public void fail(String message, int status) {
+                if (status == 401) {
+                    Prefs.setToken(AuthActivity.this, "");
+                    Session.get().token = "";
+                    restore();
+                    return;
+                }
+                // 网络错误：服务器可能已自动切换，重试一次
+                if (status == 0 && !autoRetried) {
+                    autoRetried = true;
+                    autoStarted = false;
+                    ServerSelector.select(AuthActivity.this, true, base -> startAutoLogin());
+                    return;
+                }
+                restore();
+            }
+        });
     }
 
     private void restore() {
@@ -136,7 +151,6 @@ public class AuthActivity extends AppCompatActivity {
         String name = username.getText().toString().trim().toLowerCase();
         String pass = password.getText().toString();
         String nick = nickname.getText().toString().trim();
-        String server = Prefs.normalize(serverUrl.getText().toString());
 
         if (name.isEmpty() || pass.isEmpty()) {
             error.setText("请填写账号和密码");
@@ -147,8 +161,6 @@ public class AuthActivity extends AppCompatActivity {
             return;
         }
 
-        Prefs.setBaseUrl(this, server);
-        serverUrl.setText(server);
         error.setText("");
         setBusy(true);
 

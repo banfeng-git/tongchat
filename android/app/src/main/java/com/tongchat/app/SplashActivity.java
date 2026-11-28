@@ -17,6 +17,8 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Session s = Session.get();
         s.init(this);
+        // 冷启动先测速选服务器；结果回来前用本地缓存地址，不阻塞界面
+        ServerSelector.select(this, false, null);
         String token = Prefs.token(this);
 
         if (!TextUtils.isEmpty(token)) {
